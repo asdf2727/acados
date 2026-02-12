@@ -375,14 +375,16 @@ def casadi_expr_to_string(expr) -> str:
     return string
 
 def make_object_json_dumpable(input):
-    '''
-    Convert numpy arrays and CasADi DM objects to lists before JSON dump.
-    NOTE: Serialization of CasADi MX and SX objects requires a StringSerializer and is now implemented in AcadosModel.
-    '''
     if isinstance(input, (np.ndarray)):
         return input.tolist()
     elif isinstance(input, (DM)):
         return input.full().tolist()
+    elif isinstance(input, (SX)):
+        # for more readable json output return casadi_expr_to_string(input)
+        return input.serialize()
+    elif isinstance(input, (MX)):
+        # NOTE: MX expressions can not be serialized, only Functions.
+        return input.__str__()
     elif is_scalar_integer(input):
         return int(input)
     else:
